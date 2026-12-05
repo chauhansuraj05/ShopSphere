@@ -1,3 +1,4 @@
+
 package com.shopsphere.auth.service;
 
 import com.shopsphere.auth.dto.LoginRequest;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 public class AuthServiceImpl implements AuthService {
 
     private final AuthenticationManager authenticationManager;
+    private final JwtService jwtService;
 
     @Override
     public String login(LoginRequest request) {
@@ -26,6 +28,6 @@ public class AuthServiceImpl implements AuthService {
                         )
                 );
 
-        return "Login successful";
+        return jwtService.generateToken(authentication.getName());
     }
 }
