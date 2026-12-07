@@ -1,8 +1,11 @@
+
 package com.shopsphere.auth.controller;
 
 import com.shopsphere.auth.dto.LoginRequest;
+import com.shopsphere.auth.dto.LoginResponse;
 import com.shopsphere.auth.dto.RegisterRequest;
 import com.shopsphere.auth.dto.UserResponse;
+
 import com.shopsphere.auth.service.AuthService;
 import com.shopsphere.auth.service.UserService;
 
@@ -26,7 +29,7 @@ public class AuthController {
     }
 
     @PostMapping("/auth/login")
-    public String login(
+    public LoginResponse login(
             @Valid @RequestBody LoginRequest request) {
 
         return authService.login(request);
