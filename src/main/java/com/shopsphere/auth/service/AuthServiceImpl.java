@@ -2,6 +2,7 @@
 package com.shopsphere.auth.service;
 
 import com.shopsphere.auth.dto.LoginRequest;
+import com.shopsphere.auth.dto.LoginResponse;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.security.authentication.AuthenticationManager;
@@ -18,7 +19,7 @@ public class AuthServiceImpl implements AuthService {
     private final JwtService jwtService;
 
     @Override
-    public String login(LoginRequest request) {
+    public LoginResponse login(LoginRequest request) {
 
         Authentication authentication =
                 authenticationManager.authenticate(
@@ -28,6 +29,8 @@ public class AuthServiceImpl implements AuthService {
                         )
                 );
 
-        return jwtService.generateToken(authentication.getName());
+        String token = jwtService.generateToken(authentication.getName());
+
+        return new LoginResponse(token, "Bearer");
     }
 }
