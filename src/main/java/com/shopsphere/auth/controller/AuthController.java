@@ -12,6 +12,7 @@ import com.shopsphere.auth.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -33,5 +34,10 @@ public class AuthController {
             @Valid @RequestBody LoginRequest request) {
 
         return authService.login(request);
+    }
+
+    @GetMapping("/auth/profile")
+    public String getProfile(Authentication authentication) {
+        return "Welcome to ShopSphere, " + authentication.getName();
     }
 }
