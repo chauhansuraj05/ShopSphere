@@ -1,10 +1,7 @@
 
 package com.shopsphere.auth.controller;
 
-import com.shopsphere.auth.dto.LoginRequest;
-import com.shopsphere.auth.dto.LoginResponse;
-import com.shopsphere.auth.dto.RegisterRequest;
-import com.shopsphere.auth.dto.UserResponse;
+import com.shopsphere.auth.dto.*;
 
 import com.shopsphere.auth.service.AuthService;
 import com.shopsphere.auth.service.UserService;
@@ -40,4 +37,13 @@ public class AuthController {
     public String getProfile(Authentication authentication) {
         return "Welcome to ShopSphere, " + authentication.getName();
     }
+
+
+    @PostMapping("/refresh")
+    public RefreshTokenResponse refreshToken(
+            @Valid @RequestBody RefreshTokenRequest request) {
+
+        return authService.refreshToken(request);
+    }
+
 }
