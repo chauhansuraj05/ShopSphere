@@ -15,6 +15,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.shopsphere.auth.repository.UserRepository;
 
 @Service
 @RequiredArgsConstructor
@@ -23,6 +24,8 @@ public class AuthServiceImpl implements AuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
+    private final UserRepository userRepository;
+
 
     @Override
     public LoginResponse login(LoginRequest request) {
@@ -35,10 +38,22 @@ public class AuthServiceImpl implements AuthService {
                         )
                 );
 
-        String token = jwtService.generateToken(authentication.getName());
+        User user = userRepository.findByEmail(authentication.getName())
+                .orElseThrow(() ->
+                        new IllegalArgumentException("User not found")
+                );
 
-        return new LoginResponse(token, "Bearer");
+        String accessToken = jwtService.generateToken(user.getEmail());
+
+        String refreshToken = refreshTokenService.createRefreshToken(user);
+
+        return new LoginResponse(
+                accessToken,
+                refreshToken,
+                "Bearer"
+        );
     }
+
 
     @Override
     @Transactional
@@ -62,4 +77,5 @@ public class AuthServiceImpl implements AuthService {
                 "Bearer"
         );
     }
+
 }
