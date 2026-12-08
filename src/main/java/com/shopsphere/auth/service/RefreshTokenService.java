@@ -26,7 +26,6 @@ public class RefreshTokenService {
 
     public String createRefreshToken(User user) {
 
-        // Generate 32 random bytes for the refresh token
         byte[] randomBytes = new byte[32];
         SECURE_RANDOM.nextBytes(randomBytes);
 
@@ -34,7 +33,6 @@ public class RefreshTokenService {
                 .withoutPadding()
                 .encodeToString(randomBytes);
 
-        // Store only the SHA-256 hash in the database
         RefreshToken refreshToken = new RefreshToken();
         refreshToken.setTokenHash(hashToken(rawToken));
         refreshToken.setUser(user);
@@ -43,8 +41,28 @@ public class RefreshTokenService {
 
         refreshTokenRepository.save(refreshToken);
 
-        // Return the original token to the application
         return rawToken;
+    }
+
+    public RefreshToken validateRefreshToken(String rawToken) {
+
+        String tokenHash = hashToken(rawToken);
+
+        RefreshToken refreshToken = refreshTokenRepository
+                .findByTokenHash(tokenHash)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Refresh token not found")
+                );
+
+        if (refreshToken.isRevoked()) {
+            throw new IllegalArgumentException("Refresh token has been revoked");
+        }
+
+        if (refreshToken.getExpiryDate().isBefore(Instant.now())) {
+            throw new IllegalArgumentException("Refresh token has expired");
+        }
+
+        return refreshToken;
     }
 
     private String hashToken(String token) {
@@ -59,7 +77,9 @@ public class RefreshTokenService {
             return Base64.getEncoder().encodeToString(hash);
 
         } catch (NoSuchAlgorithmException exception) {
-            throw new IllegalStateException("SHA-256 algorithm not available", exception);
+            throw new IllegalStateException(
+                    "SHA-256 algorithm not available", exception
+            );
         }
     }
 }
