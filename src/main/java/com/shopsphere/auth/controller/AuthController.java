@@ -39,7 +39,7 @@ public class AuthController {
     }
 
 
-    @PostMapping("/refresh")
+    @PostMapping("/auth/refresh")
     public RefreshTokenResponse refreshToken(
             @Valid @RequestBody RefreshTokenRequest request) {
 
