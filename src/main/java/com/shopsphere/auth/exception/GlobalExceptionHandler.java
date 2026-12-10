@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.Map;
 
@@ -32,6 +33,20 @@ public class GlobalExceptionHandler {
         Map<String, String> response = Map.of(
                 "error", "Conflict",
                 "message", exception.getMessage()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(response);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, String>> handleDatabaseConflict(
+            DataIntegrityViolationException exception) {
+
+        Map<String, String> response = Map.of(
+                "error", "Conflict",
+                "message", "Email already exists"
         );
 
         return ResponseEntity
