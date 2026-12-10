@@ -4,6 +4,7 @@ package com.shopsphere.auth.service;
 import com.shopsphere.auth.entity.RefreshToken;
 import com.shopsphere.auth.entity.User;
 import com.shopsphere.auth.repository.RefreshTokenRepository;
+import com.shopsphere.auth.exception.RefreshTokenException;
 
 import lombok.RequiredArgsConstructor;
 
@@ -23,9 +24,9 @@ public class RefreshTokenService {
 
     private final RefreshTokenRepository refreshTokenRepository;
 
-    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
-
     private final RefreshTokenFamilyService refreshTokenFamilyService;
+
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     // Creates a new refresh-token family for a fresh login
     public String createRefreshToken(User user) {
@@ -54,14 +55,22 @@ public class RefreshTokenService {
         return rawToken;
     }
 
+
     public RefreshToken validateRefreshToken(String rawToken) {
+
+        // Reject null or empty refresh tokens
+        if (rawToken == null || rawToken.isBlank()) {
+            throw new RefreshTokenException(
+                    "Refresh token cannot be empty"
+            );
+        }
 
         String tokenHash = hashToken(rawToken);
 
         RefreshToken refreshToken = refreshTokenRepository
                 .findByTokenHash(tokenHash)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Refresh token not found")
+                        new RefreshTokenException("Refresh token not found")
                 );
 
         // Detect reuse of an already-revoked token
@@ -71,19 +80,22 @@ public class RefreshTokenService {
                     refreshToken.getFamilyId()
             );
 
-            throw new IllegalArgumentException(
+            throw new RefreshTokenException(
                     "Refresh token reuse detected. Please login again."
             );
         }
 
+        // Check token expiry
         if (refreshToken.getExpiryDate().isBefore(Instant.now())) {
-            throw new IllegalArgumentException("Refresh token has expired");
+            throw new RefreshTokenException(
+                    "Refresh token has expired"
+            );
         }
 
         return refreshToken;
     }
 
-
+    // Converts the raw refresh token into a SHA-256 hash
     private String hashToken(String token) {
 
         try {
@@ -102,7 +114,7 @@ public class RefreshTokenService {
         }
     }
 
-
+    // Revokes a refresh token
     public void revokeRefreshToken(String rawToken) {
 
         String tokenHash = hashToken(rawToken);
@@ -113,6 +125,4 @@ public class RefreshTokenService {
                     refreshTokenRepository.save(refreshToken);
                 });
     }
-
-
 }
