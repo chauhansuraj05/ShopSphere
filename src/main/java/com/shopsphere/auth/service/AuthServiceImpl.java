@@ -16,6 +16,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.shopsphere.auth.repository.UserRepository;
+import com.shopsphere.auth.exception.RefreshTokenException;
 
 @Service
 @RequiredArgsConstructor
@@ -56,7 +57,7 @@ public class AuthServiceImpl implements AuthService {
 
 
     @Override
-    @Transactional
+    @Transactional(noRollbackFor = RefreshTokenException.class)
     public RefreshTokenResponse refreshToken(RefreshTokenRequest request) {
 
         RefreshToken oldToken = refreshTokenService.validateRefreshToken(
