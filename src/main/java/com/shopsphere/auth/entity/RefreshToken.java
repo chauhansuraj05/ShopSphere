@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Table(name = "refresh_tokens")
@@ -21,6 +22,10 @@ public class RefreshToken {
 
     @Column(nullable = false, unique = true, length = 255)
     private String tokenHash;
+
+    // Identifies which login session this token belongs to.
+    @Column(nullable = false, updatable = false)
+    private UUID familyId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
