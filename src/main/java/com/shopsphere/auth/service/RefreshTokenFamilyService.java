@@ -7,7 +7,6 @@ import com.shopsphere.auth.repository.RefreshTokenRepository;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -19,8 +18,7 @@ public class RefreshTokenFamilyService {
 
     private final RefreshTokenRepository refreshTokenRepository;
 
-    // Revokes every refresh token belonging to the same login session
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public void revokeFamily(UUID familyId) {
 
         List<RefreshToken> tokens =
