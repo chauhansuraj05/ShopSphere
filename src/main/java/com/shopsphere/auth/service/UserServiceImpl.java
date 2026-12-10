@@ -3,6 +3,7 @@ package com.shopsphere.auth.service;
 import com.shopsphere.auth.dto.RegisterRequest;
 import com.shopsphere.auth.dto.UserResponse;
 import com.shopsphere.auth.entity.User;
+import com.shopsphere.auth.exception.DuplicateEmailException;
 import com.shopsphere.auth.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -37,8 +38,8 @@ Return response
     @Override
     public UserResponse registerUser(RegisterRequest request) {
 
-        if (userRepository.existsByEmail(request.getEmail())) {//email
-            throw new RuntimeException("Email already exists");
+        if (userRepository.existsByEmail(request.getEmail())) {
+            throw new DuplicateEmailException("Email already exists");
         }
 
         User user = new User();//user
