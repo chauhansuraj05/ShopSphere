@@ -15,6 +15,7 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -24,7 +25,15 @@ public class RefreshTokenService {
 
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
+    private final RefreshTokenFamilyService refreshTokenFamilyService;
+
+    // Creates a new refresh-token family for a fresh login
     public String createRefreshToken(User user) {
+        return createRefreshToken(user, UUID.randomUUID());
+    }
+
+    // Creates a refresh token using an existing family ID during rotation
+    public String createRefreshToken(User user, UUID familyId) {
 
         byte[] randomBytes = new byte[32];
         SECURE_RANDOM.nextBytes(randomBytes);
@@ -38,6 +47,7 @@ public class RefreshTokenService {
         refreshToken.setUser(user);
         refreshToken.setExpiryDate(Instant.now().plusSeconds(604800));
         refreshToken.setRevoked(false);
+        refreshToken.setFamilyId(familyId);
 
         refreshTokenRepository.save(refreshToken);
 
@@ -54,8 +64,16 @@ public class RefreshTokenService {
                         new IllegalArgumentException("Refresh token not found")
                 );
 
+        // Detect reuse of an already-revoked token
         if (refreshToken.isRevoked()) {
-            throw new IllegalArgumentException("Refresh token has been revoked");
+
+            refreshTokenFamilyService.revokeFamily(
+                    refreshToken.getFamilyId()
+            );
+
+            throw new IllegalArgumentException(
+                    "Refresh token reuse detected. Please login again."
+            );
         }
 
         if (refreshToken.getExpiryDate().isBefore(Instant.now())) {
@@ -64,6 +82,7 @@ public class RefreshTokenService {
 
         return refreshToken;
     }
+
 
     private String hashToken(String token) {
 
@@ -94,5 +113,6 @@ public class RefreshTokenService {
                     refreshTokenRepository.save(refreshToken);
                 });
     }
+
 
 }

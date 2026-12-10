@@ -69,7 +69,10 @@ public class AuthServiceImpl implements AuthService {
 
         String newAccessToken = jwtService.generateToken(user.getEmail());
 
-        String newRefreshToken = refreshTokenService.createRefreshToken(user);
+        String newRefreshToken = refreshTokenService.createRefreshToken(
+                user,
+                oldToken.getFamilyId()
+        );
 
         return new RefreshTokenResponse(
                 newAccessToken,
