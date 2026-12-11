@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import com.shopsphere.auth.dto.ChangePasswordRequest;
 
 @RestController
 @RequiredArgsConstructor
@@ -53,6 +54,19 @@ public class AuthController {
         authService.logout(request);
 
         return "Logged out successfully";
+    }
+
+    @PutMapping("/auth/change-password")
+    public String changePassword(
+            @Valid @RequestBody ChangePasswordRequest request,
+            Authentication authentication) {
+
+        userService.changePassword(
+                authentication.getName(),
+                request
+        );
+
+        return "Password changed successfully";
     }
 
 }
