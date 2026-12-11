@@ -10,4 +10,6 @@ public interface UserService {
     UserResponse registerUser(RegisterRequest request);
 
     void changePassword(String email, ChangePasswordRequest request);
+
+    UserResponse getCurrentUser(String email);
 }

@@ -69,4 +69,12 @@ public class AuthController {
         return "Password changed successfully";
     }
 
+    @GetMapping("/auth/me")
+    public UserResponse getCurrentUser(Authentication authentication) {
+
+        return userService.getCurrentUser(
+                authentication.getName()
+        );
+    }
+
 }
