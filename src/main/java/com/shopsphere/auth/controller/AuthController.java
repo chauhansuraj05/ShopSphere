@@ -46,4 +46,13 @@ public class AuthController {
         return authService.refreshToken(request);
     }
 
+    @PostMapping("/auth/logout")
+    public String logout(
+            @Valid @RequestBody RefreshTokenRequest request) {
+
+        authService.logout(request);
+
+        return "Logged out successfully";
+    }
+
 }
