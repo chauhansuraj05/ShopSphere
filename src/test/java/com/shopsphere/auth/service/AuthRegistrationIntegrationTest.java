@@ -139,4 +139,18 @@ class AuthRegistrationIntegrationTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void shouldRegisterUserWithMinimumPasswordLength() throws Exception {
+
+        RegisterRequest request = new RegisterRequest();
+        request.setName("Boundary Test User");
+        request.setEmail("boundary-test@example.com");
+        request.setPassword("123456");
+
+        mockMvc.perform(post("/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk());
+    }
 }
