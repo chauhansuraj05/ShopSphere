@@ -53,4 +53,21 @@ class AuthRegistrationIntegrationTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void shouldRejectRegistrationWithDuplicateEmail() throws Exception {
+
+        RegisterRequest request = new RegisterRequest();
+        request.setName("Duplicate Test User");
+        request.setEmail("integration-test@example.com");
+        request.setPassword("Password123");
+
+        // Register the same email twice
+        mockMvc.perform(post("/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isConflict());
+    }
+
+
 }
