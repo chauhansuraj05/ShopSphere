@@ -153,4 +153,19 @@ class AuthRegistrationIntegrationTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk());
     }
+
+    @Test
+    void shouldRegisterUserWithPasswordAboveMinimumLength() throws Exception {
+
+        RegisterRequest request = new RegisterRequest();
+        request.setName("Above Minimum User");
+        request.setEmail("above-minimum@example.com");
+        request.setPassword("1234567");
+
+        mockMvc.perform(post("/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk());
+    }
+
 }
