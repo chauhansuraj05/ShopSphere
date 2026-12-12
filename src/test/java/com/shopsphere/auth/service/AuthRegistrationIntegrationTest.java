@@ -70,4 +70,17 @@ class AuthRegistrationIntegrationTest {
     }
 
 
+    @Test
+    void shouldRejectRegistrationWithShortPassword() throws Exception {
+
+        RegisterRequest request = new RegisterRequest();
+        request.setName("Short Password User");
+        request.setEmail("short-password@example.com");
+        request.setPassword("12345");
+
+        mockMvc.perform(post("/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+    }
 }
