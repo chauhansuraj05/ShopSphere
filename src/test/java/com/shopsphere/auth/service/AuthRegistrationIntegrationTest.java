@@ -111,4 +111,18 @@ class AuthRegistrationIntegrationTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void shouldRejectRegistrationWithBlankPassword() throws Exception {
+
+        RegisterRequest request = new RegisterRequest();
+        request.setName("Test User");
+        request.setEmail("blank-password@example.com");
+        request.setPassword("");
+
+        mockMvc.perform(post("/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+    }
 }
