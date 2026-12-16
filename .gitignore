@@ -42,3 +42,6 @@ application-local.properties
 
 # Build output
 bin/
+
+.env.docker
+.env.test

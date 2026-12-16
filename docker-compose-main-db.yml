@@ -1,0 +1,27 @@
+
+services:
+  shopsphere-postgres-main:
+    image: postgres:17
+    container_name: shopsphere-postgres-main
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: shopsphere_auth_db
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    ports:
+      - "5435:5432"
+
+    volumes:
+      - shopsphere_postgres_main_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d shopsphere_auth_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  shopsphere_postgres_main_data:
+    name: shopsphere_postgres_main_data
