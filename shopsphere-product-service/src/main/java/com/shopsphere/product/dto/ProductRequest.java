@@ -25,4 +25,7 @@ public class ProductRequest {
     private Integer stockQuantity;
 
     private String category;
+
+    @Size(max = 500, message = "Image URL is too long")
+    private String imageUrl;
 }

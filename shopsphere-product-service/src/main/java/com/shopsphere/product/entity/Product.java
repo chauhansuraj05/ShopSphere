@@ -7,6 +7,8 @@ import lombok.*;
 import java.math.BigDecimal;
 import java.time.Instant;
 
+import com.shopsphere.product.enums.ProductStatus;
+
 @Entity
 @Table(name = "products")
 @Getter
@@ -42,4 +44,11 @@ public class Product {
     protected void onCreate() {
         createdAt = Instant.now();
     }
+
+    @Column(length = 500)
+    private String imageUrl;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private ProductStatus status = ProductStatus.ACTIVE;
 }

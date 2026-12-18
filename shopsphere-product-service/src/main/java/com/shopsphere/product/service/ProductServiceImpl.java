@@ -3,6 +3,7 @@ package com.shopsphere.product.service;
 import com.shopsphere.product.dto.ProductRequest;
 import com.shopsphere.product.dto.ProductResponse;
 import com.shopsphere.product.entity.Product;
+import com.shopsphere.product.enums.ProductStatus;
 import com.shopsphere.product.exception.ProductNotFoundException;
 import com.shopsphere.product.mapper.ProductMapper;
 import com.shopsphere.product.repository.ProductRepository;
@@ -177,6 +178,23 @@ public class ProductServiceImpl implements ProductService {
         }
 
         return getStock(productId);
+    }
+
+    @Override
+    @Transactional
+    public ProductResponse updateProductStatus(
+            Long id, ProductStatus status) {
+
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(
+                        "Product not found with id: " + id
+                ));
+
+        product.setStatus(status);
+
+        Product updatedProduct = productRepository.save(product);
+
+        return productMapper.toResponse(updatedProduct);
     }
 
 }

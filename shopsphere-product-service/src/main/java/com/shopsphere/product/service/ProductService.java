@@ -5,6 +5,7 @@ import com.shopsphere.product.dto.ProductRequest;
 import com.shopsphere.product.dto.ProductResponse;
 import org.springframework.data.domain.Page;
 import com.shopsphere.product.dto.StockResponse;
+import com.shopsphere.product.enums.ProductStatus;
 
 import java.util.List;
 
@@ -34,4 +35,6 @@ public interface ProductService {
     StockResponse addStock(Long productId, Integer quantity);
 
     StockResponse reduceStock(Long productId, Integer quantity);
+
+    ProductResponse updateProductStatus(Long id, ProductStatus status);
 }

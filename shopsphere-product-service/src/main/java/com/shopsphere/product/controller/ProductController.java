@@ -1,8 +1,7 @@
 
 package com.shopsphere.product.controller;
 
-import com.shopsphere.product.dto.ProductRequest;
-import com.shopsphere.product.dto.ProductResponse;
+import com.shopsphere.product.dto.*;
 import com.shopsphere.product.service.ProductService;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -15,9 +14,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-
-import com.shopsphere.product.dto.StockRequest;
-import com.shopsphere.product.dto.StockResponse;
 
 @RestController
 @RequestMapping("/products")
@@ -99,6 +95,18 @@ public class ProductController {
 
         return ResponseEntity.ok(
                 productService.reduceStock(id, request.getQuantity())
+        );
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<ProductResponse> updateProductStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody ProductStatusRequest request) {
+
+        return ResponseEntity.ok(
+                productService.updateProductStatus(
+                        id, request.status()
+                )
         );
     }
 

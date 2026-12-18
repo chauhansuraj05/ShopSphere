@@ -1,6 +1,7 @@
 
 package com.shopsphere.product.dto;
 
+import com.shopsphere.product.enums.ProductStatus;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
@@ -21,5 +22,7 @@ public class ProductResponse {
     private BigDecimal price;
     private Integer stockQuantity;
     private String category;
+    private String imageUrl;
+    private ProductStatus status;
     private Instant createdAt;
 }
