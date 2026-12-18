@@ -4,6 +4,7 @@ package com.shopsphere.product.service;
 import com.shopsphere.product.dto.ProductRequest;
 import com.shopsphere.product.dto.ProductResponse;
 import org.springframework.data.domain.Page;
+import com.shopsphere.product.dto.StockResponse;
 
 import java.util.List;
 
@@ -27,4 +28,10 @@ public interface ProductService {
             String sortBy,
             String direction
     );
+
+    StockResponse getStock(Long productId);
+
+    StockResponse addStock(Long productId, Integer quantity);
+
+    StockResponse reduceStock(Long productId, Integer quantity);
 }

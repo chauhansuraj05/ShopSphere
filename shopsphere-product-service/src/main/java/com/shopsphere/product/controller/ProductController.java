@@ -16,6 +16,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import com.shopsphere.product.dto.StockRequest;
+import com.shopsphere.product.dto.StockResponse;
+
 @RestController
 @RequestMapping("/products")
 @RequiredArgsConstructor
@@ -70,4 +73,33 @@ public class ProductController {
                 )
         );
     }
+
+
+    @GetMapping("/{id}/stock")
+    public ResponseEntity<StockResponse> getStock(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(productService.getStock(id));
+    }
+
+    @PatchMapping("/{id}/stock/add")
+    public ResponseEntity<StockResponse> addStock(
+            @PathVariable Long id,
+            @Valid @RequestBody StockRequest request) {
+
+        return ResponseEntity.ok(
+                productService.addStock(id, request.getQuantity())
+        );
+    }
+
+    @PatchMapping("/{id}/stock/reduce")
+    public ResponseEntity<StockResponse> reduceStock(
+            @PathVariable Long id,
+            @Valid @RequestBody StockRequest request) {
+
+        return ResponseEntity.ok(
+                productService.reduceStock(id, request.getQuantity())
+        );
+    }
+
 }

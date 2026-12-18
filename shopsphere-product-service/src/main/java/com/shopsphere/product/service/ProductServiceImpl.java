@@ -13,6 +13,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import java.util.Set;
 
+import com.shopsphere.product.dto.StockResponse;
+import com.shopsphere.product.exception.InsufficientStockException;
 
 import lombok.RequiredArgsConstructor;
 
@@ -126,4 +128,55 @@ public class ProductServiceImpl implements ProductService {
                 pageable
         ).map(productMapper::toResponse);
     }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public StockResponse getStock(Long productId) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new ProductNotFoundException(
+                        "Product not found with id: " + productId
+                ));
+
+        return new StockResponse(
+                product.getId(),
+                product.getName(),
+                product.getStockQuantity()
+        );
+    }
+
+    @Override
+    @Transactional
+    public StockResponse addStock(Long productId, Integer quantity) {
+        int updated = productRepository.increaseStock(productId, quantity);
+
+        if (updated == 0) {
+            throw new ProductNotFoundException(
+                    "Product not found with id: " + productId
+            );
+        }
+
+        return getStock(productId);
+    }
+
+    @Override
+    @Transactional
+    public StockResponse reduceStock(Long productId, Integer quantity) {
+        int updated = productRepository.decreaseStock(productId, quantity);
+
+        if (updated == 0) {
+            if (!productRepository.existsById(productId)) {
+                throw new ProductNotFoundException(
+                        "Product not found with id: " + productId
+                );
+            }
+
+            throw new InsufficientStockException(
+                    "Insufficient stock for product id: " + productId
+            );
+        }
+
+        return getStock(productId);
+    }
+
 }
