@@ -8,6 +8,12 @@ import com.shopsphere.product.mapper.ProductMapper;
 import com.shopsphere.product.repository.ProductRepository;
 import com.shopsphere.product.service.ProductService;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import java.util.Set;
+
+
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.stereotype.Service;
@@ -77,5 +83,47 @@ public class ProductServiceImpl implements ProductService {
         }
 
         productRepository.deleteById(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<ProductResponse> searchProducts(
+            String name,
+            String category,
+            int page,
+            int size,
+            String sortBy,
+            String direction) {
+
+        String normalizedName =
+                (name == null) ? "" : name.trim();
+
+        String normalizedCategory =
+                (category == null) ? "" : category.trim();
+
+        Set<String> allowedSortFields = Set.of(
+                "id", "name", "price",
+                "stockQuantity", "category", "createdAt"
+        );
+
+        String safeSortBy = allowedSortFields.contains(sortBy)
+                ? sortBy : "createdAt";
+
+        Sort.Direction sortDirection =
+                "desc".equalsIgnoreCase(direction)
+                        ? Sort.Direction.DESC
+                        : Sort.Direction.ASC;
+
+        PageRequest pageable = PageRequest.of(
+                Math.max(page, 0),
+                Math.min(Math.max(size, 1), 100),
+                Sort.by(sortDirection, safeSortBy)
+        );
+
+        return productRepository.searchProducts(
+                normalizedName,
+                normalizedCategory,
+                pageable
+        ).map(productMapper::toResponse);
     }
 }
