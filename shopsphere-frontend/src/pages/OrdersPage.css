@@ -1,0 +1,14 @@
+.view-order-link {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 9px 16px;
+    border-radius: 6px;
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.view-order-link:hover {
+    background: #1d4ed8;
+}

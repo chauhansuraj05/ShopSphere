@@ -23,6 +23,8 @@ import NotFoundPage from './pages/NotFoundPage';
 import { useAuth } from './context/AuthContext';
 import { createOrder } from './services/orderService';
 
+import OrderDetailsPage from './pages/OrderDetailsPage';
+
 import './App.css';
 
 function App() {
@@ -366,6 +368,15 @@ function App() {
                     element={
                         <ProtectedRoute>
                             <OrdersPage />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/orders/:orderId"
+                    element={
+                        <ProtectedRoute>
+                            <OrderDetailsPage />
                         </ProtectedRoute>
                     }
                 />
