@@ -3,25 +3,40 @@ import { useEffect, useState } from 'react';
 
 import {
     Routes,
-    Route
+    Route,
+    useNavigate
 } from 'react-router';
 
 import ShopHeader from './components/ShopHeader';
 import Cart from './components/Cart';
+import ProductCard from './components/ProductCard';
+import ProtectedRoute from './components/ProtectedRoute';
 
 import HomePage from './pages/HomePage';
 import ProductsPage from './pages/ProductsPage';
 import LoginPage from './pages/LoginPage';
-import NotFoundPage from './pages/NotFoundPage';
 import RegisterPage from './pages/RegisterPage';
-import ProtectedRoute from './components/ProtectedRoute';
 import ProfilePage from './pages/ProfilePage';
+import OrdersPage from './pages/OrdersPage';
+import NotFoundPage from './pages/NotFoundPage';
+
+import { useAuth } from './context/AuthContext';
+import { createOrder } from './services/orderService';
 
 import './App.css';
 
 function App() {
 
-    // Product data received from Spring Boot.
+    const navigate = useNavigate();
+
+    const {
+        user,
+        accessToken,
+        tokenType,
+        isAuthenticated
+    } = useAuth();
+
+    // Products received from Spring Boot.
     const [products, setProducts] = useState([]);
 
     // Load previously saved shopping cart.
@@ -46,6 +61,10 @@ function App() {
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+
+    // Order placement states.
+    const [placingOrder, setPlacingOrder] = useState(false);
+    const [orderError, setOrderError] = useState('');
 
     // Fetch products from Product Service.
     useEffect(() => {
@@ -93,7 +112,7 @@ function App() {
 
     }, []);
 
-    // Save cart whenever it changes.
+    // Save cart whenever cartItems changes.
     useEffect(() => {
 
         localStorage.setItem(
@@ -103,7 +122,7 @@ function App() {
 
     }, [cartItems]);
 
-    // Add a product or increase quantity.
+    // Add product or increase its quantity.
     function handleAddToCart(product) {
 
         if (
@@ -145,7 +164,7 @@ function App() {
         });
     }
 
-    // Change product quantity.
+    // Increase or decrease cart quantity.
     function changeCartQuantity(productId, change) {
 
         setCartItems((currentItems) =>
@@ -187,24 +206,99 @@ function App() {
         0
     );
 
-    // Calculate cart total.
+    // Calculate cart total for display only.
     const cartTotal = cartItems.reduce(
         (total, item) =>
             total + Number(item.price) * item.quantity,
         0
     );
 
+    // Create an actual order through the backend.
+    async function handlePlaceOrder() {
+
+        setOrderError('');
+
+        // Customer must be authenticated.
+        if (!isAuthenticated || !user?.id || !accessToken) {
+
+            navigate('/login', {
+                state: {
+                    notice: 'Please login before placing an order.'
+                }
+            });
+
+            return;
+        }
+
+        if (cartItems.length === 0) {
+            setOrderError('Your shopping cart is empty.');
+            return;
+        }
+
+        setPlacingOrder(true);
+
+        try {
+
+            // Prepare request matching Java OrderRequest DTO.
+            const orderRequest = {
+
+                customerId: user.id,
+
+                items: cartItems.map((item) => ({
+                    productId: item.id,
+                    quantity: item.quantity
+                }))
+            };
+
+            console.log('Creating ShopSphere order...');
+
+            // Call Spring Boot Order Service through Gateway.
+            const createdOrder = await createOrder(
+                orderRequest,
+                accessToken,
+                tokenType || 'Bearer'
+            );
+
+            console.log('Order created:', createdOrder);
+
+            // Clear cart only after successful backend response.
+            setCartItems([]);
+
+            // Redirect to order history.
+            navigate('/orders', {
+                state: {
+                    newOrderId: createdOrder.id
+                }
+            });
+
+        } catch (error) {
+
+            console.error('Order creation failed:', error);
+
+            setOrderError(
+                error.message || 'Unable to place order.'
+            );
+
+        } finally {
+
+            setPlacingOrder(false);
+        }
+    }
+
     return (
         <>
+
             <ShopHeader cartCount={cartCount} />
 
             <Routes>
 
+                {/* Home Page */}
                 <Route
                     path="/"
                     element={<HomePage />}
                 />
 
+                {/* Products Page */}
                 <Route
                     path="/products"
                     element={
@@ -217,40 +311,46 @@ function App() {
                     }
                 />
 
+                {/* Protected Cart Page */}
                 <Route
                     path="/cart"
                     element={
-                        <main className="main-content">
+                        <ProtectedRoute>
 
-                            <h1>Your Shopping Cart</h1>
+                            <main className="main-content">
 
-                            <Cart
-                                cartItems={cartItems}
-                                cartCount={cartCount}
-                                cartTotal={cartTotal}
-                                onChangeQuantity={changeCartQuantity}
-                                onRemove={removeFromCart}
-                            />
+                                <h1>Your Shopping Cart</h1>
 
-                        </main>
+                                <Cart
+                                    cartItems={cartItems}
+                                    cartCount={cartCount}
+                                    cartTotal={cartTotal}
+                                    onChangeQuantity={changeCartQuantity}
+                                    onRemove={removeFromCart}
+                                    onPlaceOrder={handlePlaceOrder}
+                                    placingOrder={placingOrder}
+                                    orderError={orderError}
+                                />
+
+                            </main>
+
+                        </ProtectedRoute>
                     }
                 />
 
+                {/* Login Page */}
                 <Route
                     path="/login"
                     element={<LoginPage />}
                 />
 
-                <Route
-                    path="*"
-                    element={<NotFoundPage />}
-                />
-
+                {/* Registration Page */}
                 <Route
                     path="/register"
                     element={<RegisterPage />}
                 />
 
+                {/* Protected Customer Profile */}
                 <Route
                     path="/profile"
                     element={
@@ -260,7 +360,24 @@ function App() {
                     }
                 />
 
+                {/* Protected Customer Orders */}
+                <Route
+                    path="/orders"
+                    element={
+                        <ProtectedRoute>
+                            <OrdersPage />
+                        </ProtectedRoute>
+                    }
+                />
+
+                {/* Not Found */}
+                <Route
+                    path="*"
+                    element={<NotFoundPage />}
+                />
+
             </Routes>
+
         </>
     );
 }

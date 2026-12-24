@@ -4,7 +4,10 @@ function Cart({
                   cartCount,
                   cartTotal,
                   onChangeQuantity,
-                  onRemove
+                  onRemove,
+                  onPlaceOrder,
+                  placingOrder,
+                  orderError
               }) {
 
     return (
@@ -31,15 +34,15 @@ function Cart({
                                 <h3>{item.name}</h3>
 
                                 <p>
-                                    ₹{Number(item.price).toLocaleString("en-IN")}
-                                    {" × "}
+                                    ₹{Number(item.price).toLocaleString('en-IN')}
+                                    {' × '}
                                     {item.quantity}
                                 </p>
 
                                 <strong>
                                     Subtotal: ₹
                                     {(Number(item.price) * item.quantity)
-                                        .toLocaleString("en-IN")}
+                                        .toLocaleString('en-IN')}
                                 </strong>
 
                             </div>
@@ -51,7 +54,7 @@ function Cart({
                                     onClick={() =>
                                         onChangeQuantity(item.id, -1)
                                     }
-                                    disabled={item.quantity <= 1}
+                                    disabled={item.quantity <= 1 || placingOrder}
                                 >
                                     −
                                 </button>
@@ -64,7 +67,8 @@ function Cart({
                                         onChangeQuantity(item.id, 1)
                                     }
                                     disabled={
-                                        item.quantity >= item.stockQuantity
+                                        item.quantity >= item.stockQuantity ||
+                                        placingOrder
                                     }
                                 >
                                     +
@@ -74,6 +78,7 @@ function Cart({
                                     type="button"
                                     className="remove-button"
                                     onClick={() => onRemove(item.id)}
+                                    disabled={placingOrder}
                                 >
                                     Remove
                                 </button>
@@ -91,10 +96,25 @@ function Cart({
 
                 <h3>
                     Grand Total: ₹
-                    {cartTotal.toLocaleString("en-IN")}
+                    {cartTotal.toLocaleString('en-IN')}
                 </h3>
 
             </div>
+
+            {orderError && (
+                <p className="form-message error">
+                    {orderError}
+                </p>
+            )}
+
+            <button
+                type="button"
+                className="place-order-button"
+                onClick={onPlaceOrder}
+                disabled={cartItems.length === 0 || placingOrder}
+            >
+                {placingOrder ? 'Placing Order...' : 'Place Order'}
+            </button>
 
         </section>
     );
