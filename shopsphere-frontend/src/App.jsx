@@ -13,6 +13,7 @@ import HomePage from './pages/HomePage';
 import ProductsPage from './pages/ProductsPage';
 import LoginPage from './pages/LoginPage';
 import NotFoundPage from './pages/NotFoundPage';
+import RegisterPage from './pages/RegisterPage';
 
 import './App.css';
 
@@ -241,6 +242,11 @@ function App() {
                 <Route
                     path="*"
                     element={<NotFoundPage />}
+                />
+
+                <Route
+                    path="/register"
+                    element={<RegisterPage />}
                 />
 
             </Routes>

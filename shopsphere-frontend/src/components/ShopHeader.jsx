@@ -11,6 +11,7 @@ function ShopHeader({ cartCount }) {
             </Link>
 
             <nav>
+
                 <NavLink to="/">Home</NavLink>
 
                 <NavLink to="/products">Products</NavLink>
@@ -20,6 +21,9 @@ function ShopHeader({ cartCount }) {
                 </NavLink>
 
                 <NavLink to="/login">Login</NavLink>
+
+                <NavLink to="/register">Register</NavLink>
+
             </nav>
 
         </header>
