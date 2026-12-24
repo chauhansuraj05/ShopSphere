@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import org.springframework.web.bind.annotation.*;
+import com.shopsphere.payment.dto.PaymentCheckoutResponse;
 
 import java.util.List;
 
@@ -56,5 +57,13 @@ public class PaymentController {
 
         return ResponseEntity.ok(
                 paymentService.verifyPayment(request));
+    }
+
+    @GetMapping("/{paymentId}/checkout")
+    public ResponseEntity<PaymentCheckoutResponse> getCheckoutDetails(
+            @PathVariable Long paymentId) {
+
+        return ResponseEntity.ok(
+                paymentService.getCheckoutDetails(paymentId));
     }
 }

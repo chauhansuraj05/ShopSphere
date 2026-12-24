@@ -29,6 +29,8 @@ import com.shopsphere.payment.client.RazorpayOrderClient;
 import com.shopsphere.payment.client.RazorpaySignatureVerifier;
 import com.shopsphere.payment.dto.PaymentVerificationRequest;
 import com.shopsphere.payment.exception.InvalidPaymentSignatureException;
+import com.shopsphere.payment.dto.PaymentCheckoutResponse;
+import org.springframework.beans.factory.annotation.Value;
 
 @Service
 @RequiredArgsConstructor
@@ -38,6 +40,9 @@ public class PaymentServiceImpl implements PaymentService {
     private final OrderServiceClient orderServiceClient;
     private final RazorpayOrderClient razorpayOrderClient;
     private final RazorpaySignatureVerifier signatureVerifier;
+
+    @Value("${razorpay.key-id}")
+    private String razorpayKeyId;
 
 
 
@@ -237,5 +242,41 @@ public class PaymentServiceImpl implements PaymentService {
 
         return toResponse(savedPayment);
     }
+
+
+    @Override
+    public PaymentCheckoutResponse getCheckoutDetails(Long paymentId) {
+
+        Payment payment = paymentRepository.findById(paymentId)
+                .orElseThrow(() ->
+                        new PaymentNotFoundException(
+                                "Payment not found: " + paymentId));
+
+        if (payment.getStatus() != PaymentStatus.PENDING) {
+            throw new PaymentConflictException(
+                    "Only pending payments can open Checkout");
+        }
+
+        if (payment.getRazorpayOrderId() == null
+                || payment.getRazorpayOrderId().isBlank()) {
+            throw new PaymentConflictException(
+                    "Razorpay Order ID is missing");
+        }
+
+        long amountInPaise = payment.getAmount()
+                .movePointRight(2)
+                .longValueExact();
+
+        return new PaymentCheckoutResponse(
+                payment.getId(),
+                razorpayKeyId,
+                payment.getRazorpayOrderId(),
+                amountInPaise,
+                "INR",
+                "ShopSphere",
+                "Payment for ShopSphere order " + payment.getOrderId()
+        );
+    }
+
 
 }

@@ -5,6 +5,7 @@ import com.shopsphere.payment.dto.PaymentResponse;
 import com.shopsphere.payment.dto.PaymentVerificationRequest;
 
 import java.util.List;
+import com.shopsphere.payment.dto.PaymentCheckoutResponse;
 
 public interface PaymentService {
 
@@ -15,4 +16,7 @@ public interface PaymentService {
     List<PaymentResponse> getCustomerPayments(Long customerId);
 
     PaymentResponse verifyPayment(PaymentVerificationRequest request);
+
+    PaymentCheckoutResponse getCheckoutDetails(Long paymentId);
+
 }
