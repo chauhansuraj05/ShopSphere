@@ -420,3 +420,55 @@ body {
 .auth-link a:hover {
   text-decoration: underline;
 }
+
+
+.profile-card {
+  max-width: 550px;
+  margin: 30px auto;
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.profile-card h1 {
+  color: #172554;
+}
+
+.profile-details {
+  margin-top: 25px;
+}
+
+.profile-details div {
+  border-bottom: 1px solid #e2e8f0;
+  padding: 12px 0;
+}
+
+.profile-details strong {
+  color: #334155;
+}
+
+.profile-details p {
+  color: #64748b;
+  margin-bottom: 0;
+}
+
+.logout-button {
+  width: 100%;
+  margin-top: 25px;
+  background: #dc2626;
+  color: white;
+  border: none;
+  padding: 13px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.logout-button:hover {
+  background: #b91c1c;
+}
+
+.logout-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

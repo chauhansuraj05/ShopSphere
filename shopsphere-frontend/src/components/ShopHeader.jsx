@@ -1,7 +1,11 @@
 
 import { Link, NavLink } from 'react-router';
 
+import { useAuth } from '../context/AuthContext';
+
 function ShopHeader({ cartCount }) {
+
+    const { isAuthenticated } = useAuth();
 
     return (
         <header className="shop-header">
@@ -20,9 +24,21 @@ function ShopHeader({ cartCount }) {
                     Cart ({cartCount})
                 </NavLink>
 
-                <NavLink to="/login">Login</NavLink>
+                {isAuthenticated ? (
 
-                <NavLink to="/register">Register</NavLink>
+                    <NavLink to="/profile">
+                        My Account
+                    </NavLink>
+
+                ) : (
+
+                    <>
+                        <NavLink to="/login">Login</NavLink>
+
+                        <NavLink to="/register">Register</NavLink>
+                    </>
+
+                )}
 
             </nav>
 
