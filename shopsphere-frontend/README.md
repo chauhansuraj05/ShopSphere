@@ -1,4 +1,3 @@
-
 # ShopSphere Frontend – React E-Commerce Application
 
 The ShopSphere Frontend is a React-based e-commerce application built using JavaScript and Vite.
