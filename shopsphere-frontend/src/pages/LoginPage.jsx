@@ -1,29 +1,52 @@
 
 import { useState } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router';
+
+import { useAuth } from '../context/AuthContext';
 
 function LoginPage() {
 
-    // Store email and password entered by the customer.
-    const [email, setEmail] = useState('');
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    const { login } = useAuth();
+
+    const [email, setEmail] = useState(
+        location.state?.registeredEmail || ''
+    );
+
     const [password, setPassword] = useState('');
 
-    // Display form feedback.
-    const [message, setMessage] = useState('');
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
 
-    function handleSubmit(event) {
+    const notice = location.state?.notice;
 
-        // Prevent the browser's default form submission.
+    async function handleSubmit(event) {
+
         event.preventDefault();
 
-        if (!email.trim() || !password) {
-            setMessage('Please enter your email and password.');
-            return;
-        }
+        setError('');
+        setLoading(true);
 
-        // Backend authentication will be connected next.
-        setMessage(
-            'Login form completed. Backend connection is the next step.'
-        );
+        try {
+
+            await login({
+                email: email.trim(),
+                password
+            });
+
+            // Navigate after successful backend authentication.
+            navigate('/products', { replace: true });
+
+        } catch (error) {
+
+            setError(error.message);
+
+        } finally {
+
+            setLoading(false);
+        }
     }
 
     return (
@@ -34,6 +57,12 @@ function LoginPage() {
                 <h1>Welcome Back!</h1>
 
                 <p>Login to your ShopSphere account.</p>
+
+                {notice && (
+                    <p className="form-message success">
+                        {notice}
+                    </p>
+                )}
 
                 <form onSubmit={handleSubmit}>
 
@@ -77,17 +106,22 @@ function LoginPage() {
 
                     </div>
 
-                    <button type="submit">
-                        Login
+                    <button type="submit" disabled={loading}>
+                        {loading ? 'Logging in...' : 'Login'}
                     </button>
 
                 </form>
 
-                {message && (
-                    <p className="form-message">
-                        {message}
+                {error && (
+                    <p className="form-message error">
+                        {error}
                     </p>
                 )}
+
+                <p className="auth-link">
+                    Don't have an account?{' '}
+                    <Link to="/register">Register here</Link>
+                </p>
 
             </div>
 

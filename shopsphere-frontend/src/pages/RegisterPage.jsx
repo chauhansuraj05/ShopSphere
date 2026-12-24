@@ -1,8 +1,12 @@
 
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
+
+import { registerUser } from '../services/authService';
 
 function RegisterPage() {
+
+    const navigate = useNavigate();
 
     const [formData, setFormData] = useState({
         name: '',
@@ -11,10 +15,9 @@ function RegisterPage() {
         confirmPassword: ''
     });
 
-    const [message, setMessage] = useState('');
-    const [messageType, setMessageType] = useState('');
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
 
-    // Update form values.
     function handleChange(event) {
 
         const { name, value } = event.target;
@@ -25,31 +28,50 @@ function RegisterPage() {
         }));
     }
 
-    // Validate registration form.
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
 
         event.preventDefault();
 
-        setMessage('');
-        setMessageType('');
+        setError('');
 
-        if (formData.password.length < 8) {
-            setMessage('Password must contain at least 8 characters.');
-            setMessageType('error');
+        if (formData.password.length < 6) {
+            setError('Password must contain at least 6 characters.');
             return;
         }
 
         if (formData.password !== formData.confirmPassword) {
-            setMessage('Passwords do not match.');
-            setMessageType('error');
+            setError('Passwords do not match.');
             return;
         }
 
-        setMessage(
-            'Registration form validated. Backend connection is next.'
-        );
+        setLoading(true);
 
-        setMessageType('success');
+        try {
+
+            // Send only fields expected by RegisterRequest.
+            const response = await registerUser({
+                name: formData.name.trim(),
+                email: formData.email.trim(),
+                password: formData.password
+            });
+
+            // Registration completed. Continue to Login.
+            navigate('/login', {
+                replace: true,
+                state: {
+                    registeredEmail: response.email || formData.email,
+                    notice: 'Account created successfully. Please login.'
+                }
+            });
+
+        } catch (error) {
+
+            setError(error.message);
+
+        } finally {
+
+            setLoading(false);
+        }
     }
 
     return (
@@ -65,9 +87,7 @@ function RegisterPage() {
 
                     <div className="form-group">
 
-                        <label htmlFor="name">
-                            Full Name
-                        </label>
+                        <label htmlFor="name">Full Name</label>
 
                         <input
                             type="text"
@@ -84,9 +104,7 @@ function RegisterPage() {
 
                     <div className="form-group">
 
-                        <label htmlFor="email">
-                            Email Address
-                        </label>
+                        <label htmlFor="email">Email Address</label>
 
                         <input
                             type="email"
@@ -103,9 +121,7 @@ function RegisterPage() {
 
                     <div className="form-group">
 
-                        <label htmlFor="password">
-                            Password
-                        </label>
+                        <label htmlFor="password">Password</label>
 
                         <input
                             type="password"
@@ -113,9 +129,9 @@ function RegisterPage() {
                             name="password"
                             value={formData.password}
                             onChange={handleChange}
-                            placeholder="Minimum 8 characters"
+                            placeholder="Minimum 6 characters"
                             autoComplete="new-password"
-                            minLength={8}
+                            minLength={6}
                             required
                         />
 
@@ -140,15 +156,15 @@ function RegisterPage() {
 
                     </div>
 
-                    <button type="submit">
-                        Create Account
+                    <button type="submit" disabled={loading}>
+                        {loading ? 'Creating account...' : 'Create Account'}
                     </button>
 
                 </form>
 
-                {message && (
-                    <p className={`form-message ${messageType}`}>
-                        {message}
+                {error && (
+                    <p className="form-message error">
+                        {error}
                     </p>
                 )}
 
