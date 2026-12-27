@@ -15,4 +15,6 @@ public interface OrderService {
     List<OrderResponse> getCustomerOrders(Long customerId);
 
     OrderResponse cancelOrder(Long orderId);
+
+    OrderResponse markOrderPaid(Long orderId);
 }

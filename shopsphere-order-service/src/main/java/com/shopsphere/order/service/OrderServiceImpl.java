@@ -193,6 +193,31 @@ public class OrderServiceImpl implements OrderService {
         }
     }
 
+
+    @Override
+    @Transactional
+    public OrderResponse markOrderPaid(Long orderId) {
+
+        CustomerOrder order = findOrder(orderId);
+
+        // Allow safe retries if payment notification is repeated.
+        if (order.getStatus() == OrderStatus.PAID) {
+            return toResponse(order);
+        }
+
+        if (order.getStatus() != OrderStatus.CONFIRMED) {
+            throw new IllegalStateException(
+                    "Only confirmed orders can be marked as paid"
+            );
+        }
+
+        order.setStatus(OrderStatus.PAID);
+
+        CustomerOrder savedOrder = orderRepository.save(order);
+
+        return toResponse(savedOrder);
+    }
+
     private CustomerOrder findOrder(Long orderId) {
 
         return orderRepository.findById(orderId)

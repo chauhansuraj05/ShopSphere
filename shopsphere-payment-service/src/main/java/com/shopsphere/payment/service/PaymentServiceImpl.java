@@ -202,17 +202,23 @@ public class PaymentServiceImpl implements PaymentService {
                 .orElseThrow(() -> new PaymentNotFoundException(
                         "Payment not found for Razorpay Order ID"));
 
-        // Allow safe retries of the same successful callback.
+
+// Allow safe retries of the same successful callback.
         if (payment.getStatus() == PaymentStatus.SUCCESS) {
 
             if (request.razorpayPaymentId().equals(
                     payment.getGatewayTransactionId())) {
+
+                // Retry the order update if an earlier notification failed.
+                orderServiceClient.markOrderPaid(payment.getOrderId());
+
                 return toResponse(payment);
             }
 
             throw new PaymentConflictException(
                     "Payment was already completed with another transaction");
         }
+
 
         if (payment.getStatus() != PaymentStatus.PENDING) {
             throw new PaymentConflictException(
@@ -240,7 +246,11 @@ public class PaymentServiceImpl implements PaymentService {
 
         Payment savedPayment = paymentRepository.save(payment);
 
+// Notify Order Service after saving successful payment.
+        orderServiceClient.markOrderPaid(savedPayment.getOrderId());
+
         return toResponse(savedPayment);
+
     }
 
 
