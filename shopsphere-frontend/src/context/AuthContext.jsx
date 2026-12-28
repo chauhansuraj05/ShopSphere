@@ -163,6 +163,7 @@ export function AuthProvider({ children }) {
     const authValue = {
         user,
         accessToken,
+        tokenType,
         isAuthenticated: Boolean(accessToken && user),
         isLoading,
         login,

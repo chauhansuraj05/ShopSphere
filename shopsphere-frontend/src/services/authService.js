@@ -1,4 +1,3 @@
-
 const AUTH_API_URL = 'http://localhost:8082/api';
 
 // Read JSON or text responses and handle backend errors.
