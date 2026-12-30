@@ -1,4 +1,4 @@
-const AUTH_API_URL = 'http://localhost:8082/api';
+const AUTH_API_URL = '/api';
 
 // Read JSON or text responses and handle backend errors.
 async function handleResponse(response) {

@@ -1,5 +1,5 @@
 
-const API_BASE_URL = 'http://localhost:8082/api';
+const API_BASE_URL = '/api';
 
 // Read backend response and handle errors.
 async function handleResponse(response) {

@@ -1,5 +1,5 @@
 
-const PAYMENT_API_URL = 'http://localhost:8082/api';
+const PAYMENT_API_URL = '/api';
 
 // Handle backend responses and errors.
 async function handleResponse(response) {
