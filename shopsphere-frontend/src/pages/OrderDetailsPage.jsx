@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useAuth } from '../context/AuthContext';
@@ -41,9 +40,7 @@ function loadRazorpayScript() {
         }
 
         const script = document.createElement('script');
-
         script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-
         script.onload = () => resolve(true);
         script.onerror = () => resolve(false);
 
@@ -52,7 +49,6 @@ function loadRazorpayScript() {
 }
 
 function OrderDetailsPage() {
-
     const { orderId } = useParams();
 
     const {
@@ -72,7 +68,6 @@ function OrderDetailsPage() {
     const [paymentApp, setPaymentApp] = useState('GOOGLE_PAY');
 
     useEffect(() => {
-
         if (authLoading) return;
 
         if (!isAuthenticated || !accessToken) {
@@ -97,15 +92,11 @@ function OrderDetailsPage() {
                 if (isCurrent) {
                     setOrder(orderData);
                 }
-
             } catch (err) {
-
                 if (isCurrent) {
                     setError(err.message || 'Unable to load order details.');
                 }
-
             } finally {
-
                 if (isCurrent) {
                     setLoading(false);
                 }
@@ -117,7 +108,6 @@ function OrderDetailsPage() {
         return () => {
             isCurrent = false;
         };
-
     }, [
         orderId,
         accessToken,
@@ -128,17 +118,15 @@ function OrderDetailsPage() {
 
     // Create payment and open Razorpay Checkout.
     async function handlePayment() {
+        if (paying) return;
+
+        setPaying(true);
+        setError('');
+        setMessage('');
 
         try {
-
-            setPaying(true);
-            setError('');
-            setMessage('');
-
             if (order.status !== 'CONFIRMED') {
-                throw new Error(
-                    'Only confirmed orders can be paid.'
-                );
+                throw new Error('Only confirmed orders can be paid.');
             }
 
             const scriptLoaded = await loadRazorpayScript();
@@ -155,9 +143,7 @@ function OrderDetailsPage() {
                     orderId: Number(order.id),
                     method: paymentMethod,
                     paymentApp:
-                        paymentMethod === 'UPI'
-                            ? paymentApp
-                            : null,
+                        paymentMethod === 'UPI' ? paymentApp : null,
                     idempotencyKey: crypto.randomUUID()
                 },
                 accessToken,
@@ -173,34 +159,21 @@ function OrderDetailsPage() {
 
             // Step 3: Configure Razorpay Checkout.
             const options = {
-
                 key: checkout.razorpayKeyId,
-
                 amount: checkout.amount,
-
                 currency: checkout.currency,
-
                 name: checkout.name,
-
                 description: checkout.description,
-
                 order_id: checkout.razorpayOrderId,
 
                 handler: async function (response) {
-
                     try {
-
                         // Step 4: Verify payment on the backend.
                         await verifyPayment(
                             {
-                                razorpayOrderId:
-                                response.razorpay_order_id,
-
-                                razorpayPaymentId:
-                                response.razorpay_payment_id,
-
-                                razorpaySignature:
-                                response.razorpay_signature
+                                razorpayOrderId: response.razorpay_order_id,
+                                razorpayPaymentId: response.razorpay_payment_id,
+                                razorpaySignature: response.razorpay_signature
                             },
                             accessToken,
                             tokenType
@@ -214,17 +187,15 @@ function OrderDetailsPage() {
                         );
 
                         setOrder(updatedOrder);
-
                         setMessage(
                             'Payment successful! Your order is now updated.'
                         );
-
                     } catch (err) {
-
                         setError(
-                            err.message ||
-                            'Payment verification failed.'
+                            err.message || 'Payment verification failed.'
                         );
+                    } finally {
+                        setPaying(false);
                     }
                 },
 
@@ -233,6 +204,7 @@ function OrderDetailsPage() {
                         setMessage(
                             'Payment window closed. Your order has not been marked as paid.'
                         );
+                        setPaying(false);
                     }
                 },
 
@@ -244,23 +216,17 @@ function OrderDetailsPage() {
             const razorpay = new window.Razorpay(options);
 
             razorpay.on('payment.failed', function (response) {
-
                 setError(
                     response.error?.description ||
                     'Payment failed. Please try again.'
                 );
+                setPaying(false);
             });
 
             razorpay.open();
 
         } catch (err) {
-
-            setError(
-                err.message || 'Unable to start payment.'
-            );
-
-        } finally {
-
+            setError(err.message || 'Unable to start payment.');
             setPaying(false);
         }
     }
@@ -393,7 +359,6 @@ function OrderDetailsPage() {
                     </select>
 
                     {paymentMethod === 'UPI' && (
-
                         <>
                             <label htmlFor="paymentApp">
                                 UPI Application
@@ -410,7 +375,6 @@ function OrderDetailsPage() {
                                 <option value="OTHER_UPI">Other UPI</option>
                             </select>
                         </>
-
                     )}
 
                     <button
