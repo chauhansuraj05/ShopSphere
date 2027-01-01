@@ -1,0 +1,102 @@
+﻿
+services:
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: shopsphere-auth-service:latest
+    container_name: shopsphere-auth-service
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_USERNAME: ${DB_USERNAME:?DB_USERNAME is required}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+    networks:
+      - shopsphere
+
+  product-service:
+    build:
+      context: ./shopsphere-product-service
+      dockerfile: Dockerfile
+    image: shopsphere-product-service:latest
+    container_name: shopsphere-product-service
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_USERNAME: ${DB_USERNAME:?DB_USERNAME is required}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+    networks:
+      - shopsphere
+
+  order-service:
+    build:
+      context: ./shopsphere-order-service
+      dockerfile: Dockerfile
+    image: shopsphere-order-service:latest
+    container_name: shopsphere-order-service
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_USERNAME: ${DB_USERNAME:?DB_USERNAME is required}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:?INTERNAL_SERVICE_SECRET is required}
+    networks:
+      - shopsphere
+
+  payment-service:
+    build:
+      context: ./shopsphere-payment-service
+      dockerfile: Dockerfile
+    image: shopsphere-payment-service:latest
+    container_name: shopsphere-payment-service
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_USERNAME: ${DB_USERNAME:?DB_USERNAME is required}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:?INTERNAL_SERVICE_SECRET is required}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:?RAZORPAY_KEY_ID is required}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:?RAZORPAY_KEY_SECRET is required}
+      RAZORPAY_BASE_URL: ${RAZORPAY_BASE_URL:-https://api.razorpay.com/v1}
+    networks:
+      - shopsphere
+
+  api-gateway:
+    build:
+      context: ./shopsphere-api-gateway
+      dockerfile: Dockerfile
+    image: shopsphere-api-gateway:latest
+    container_name: shopsphere-api-gateway
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    ports:
+      - "8082:8082"
+    depends_on:
+      - auth-service
+      - product-service
+      - order-service
+      - payment-service
+    networks:
+      - shopsphere
+
+  frontend:
+    build:
+      context: ./shopsphere-frontend
+      dockerfile: Dockerfile
+    image: shopsphere-frontend:latest
+    container_name: shopsphere-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - api-gateway
+    networks:
+      - shopsphere
+
+networks:
+  shopsphere:
+    external: true
+    name: shopsphere_default
